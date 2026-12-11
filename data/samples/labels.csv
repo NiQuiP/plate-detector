@@ -1,0 +1,66 @@
+file,x1,y1,x2,y2,text,color,angle,country
+fast-alpr-demo.png,305,190,389,212,5AU5341,white,rear-left,CZ
+unidata/Bahrain/830503.jpg,204,564,414,630,399993,white,rear-right,Bahrain
+unidata/Bahrain/830510.jpg,324,531,582,603,257345,white,rear-right,Bahrain
+unidata/Bahrain/831502.jpg,1038,730,1200,780,2979,white,front-right,Bahrain
+unidata/Bahrain/769019.jpg,666,652,936,724,138998,white,front,Bahrain
+unidata/Bahrain/769042.jpg,810,630,990,686,28328,white,front,Bahrain
+unidata/Bahrain/769069.jpg,584,618,738,861,106228,white,front-right,Bahrain
+unidata/Bahrain/1232502.jpg,336,614,510,719,329853,white,front-right,Bahrain
+unidata/Bahrain/769883.jpg,1206,597,1296,691,83023,white,front-right,Bahrain
+unidata/Bahrain/769901.jpg,450,459,618,547,300590,white,rear-right,Bahrain
+unidata/Bahrain/769923.jpg,858,625,1104,697,359502,white,front-left,Bahrain
+unidata/Bahrain/1003919.jpg,1086,570,1224,675,653037,white,rear-left,Bahrain
+unidata/Bahrain/1003936.jpg,600,636,816,758,165118,white,rear,Bahrain
+unidata/Bahrain/1003983.jpg,546,581,726,680,51968,other,front,Bahrain
+unidata/Bahrain/1004012.jpg,294,608,456,702,190627,white,front-left,Bahrain
+unidata/Ireland/886621.jpg,120,349,200,443,93-LD-1231,white,rear-left,Ireland
+unidata/Ireland/1004610.jpg,1044,625,1302,791,94-TN-2243,white,front-left,Ireland
+unidata/Ireland/1004647.jpg,174,431,450,575,99-D-8401,white,rear-left,Ireland
+unidata/Ireland/1004671.jpg,954,697,1188,857,93-D-120178,white,front-left,Ireland
+unidata/Ireland/895907.jpg,835,653,937,728,AS-7284,white,rear,Ireland
+unidata/Ireland/1120689.jpg,876,680,1164,802,141-D-35898,white,front,Ireland
+unidata/Ireland/996209.jpg,346,540,584,603,87-C-2885,white,front,Ireland
+unidata/Ireland/1769921.jpg,1226,755,1375,835,ZV 45288,black,front-left,Ireland
+unidata/Ireland/1769944.jpg,1212,675,1386,741,ZV 57984,black,front-left,Ireland
+unidata/Ireland/1005977.jpg,936,636,1308,813,07-D-40426,white,front-left,Ireland
+unidata/Ireland/1005994.jpg,252,724,528,857,00-CN-3394,white,front-right,Ireland
+unidata/Ireland/1006025.jpg,288,746,690,857,04-W-415,white,front-left,Ireland
+unidata/Ireland/1059610.jpg,1068,664,1236,857,06-G-12439,white,front-right,Ireland
+unidata/Ireland/1029572.jpg,1116,630,1290,730,91-G-6790,white,front-left,Ireland
+unidata/Ireland/1029650.jpg,300,547,498,619,231-D-45186,white,rear-right,Ireland
+unidata/Norway/996307.jpg,996,608,1206,691,LH 48940,white,front-right,Norway
+unidata/Norway/1030412.jpg,276,431,504,503,EE 82996,white,rear-right,Norway
+unidata/Norway/1007306.jpg,810,769,1044,857,AA 50689,white,above,Norway
+unidata/Norway/1007317.jpg,720,763,960,857,KH 90284,other,above,Norway
+unidata/Norway/1007331.jpg,846,420,1128,509,ST 10605,white,rear-left,Norway
+unidata/Norway/1007335.jpg,696,863,954,940,CF 76904,white,above,Norway
+unidata/Norway/1007341.jpg,354,619,612,691,XV 66492,other,front-left,Norway
+unidata/Norway/1007346.jpg,66,603,180,652,EE 19882,white,front-right,Norway
+unidata/Norway/1007351.jpg,864,509,1098,581,BR 28539,white,rear-left,Norway
+unidata/Norway/1007353.jpg,713,718,917,783,AS 32347,white,front-right,Norway
+unidata/Norway/1007354.jpg,762,730,996,829,RL 52544,white,above,Norway
+unidata/Norway/1007391.jpg,310,388,500,469,EF 10279,white,front-left,Norway
+unidata/Norway/1007405.jpg,468,481,726,597,AA 59357,white,above,Norway
+unidata/Norway/1007416.jpg,636,691,858,791,BT 43288,white,above,Norway
+unidata/Norway/972404.jpg,792,708,1020,802,CH 19859,white,above,Norway
+unidata/USA/2071059.jpg,1049,624,1103,667,8217NT,white,rear-left,USA
+unidata/USA/2229840.jpg,300,525,456,614,RJB-F8,white,rear-right,USA
+unidata/USA/973322.jpg,1044,630,1158,730,S71-KYD,other,front-left,USA
+unidata/USA/1215816.jpg,318,603,414,680,BG6-W544,white,front-right,USA
+unidata/USA/1215835.jpg,1281,687,1424,780,TMD 115,white,rear-left,USA
+unidata/USA/1215854.jpg,653,576,750,633,VTJ 357,white,rear,USA
+unidata/USA/1215867.jpg,347,575,421,618,UCZ 595,white,rear-right,USA
+unidata/USA/2071067.jpg,1360,770,1431,827,FLL-8089,white,rear-left,USA
+unidata/USA/2229862.jpg,312,487,504,586,RJB-7,white,rear-right,USA
+unidata/USA/1122705.jpg,810,398,960,481,CALI4YA,black,rear,USA
+unidata/USA/1122716.jpg,384,558,540,630,878-BHL,white,front,USA
+unidata/USA/1250548.jpg,763,512,863,579,UBP 815,white,rear,USA
+unidata/USA/973865.jpg,350,620,501,708,NI 5179,white,front-right,USA
+rotated/demo-90.png,190,129,212,213,5AU5341,white,rotated-90,CZ
+negative/prius-2004-side.jpg,,,,,,,side,unknown
+negative/fruits.jpg,,,,,,,unknown,unknown
+negative/left01.jpg,,,,,,,unknown,unknown
+unidata/Ireland/895907.jpg,377,1096,429,1126,,white,rear-left,Ireland
+unidata/USA/1215867.jpg,1068,466,1111,507,,white,rear-right,USA
+unidata/USA/973865.jpg,1326,305,1377,348,,white,unknown,USA
