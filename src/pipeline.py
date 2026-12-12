@@ -10,7 +10,7 @@ import numpy as np
 from .color import classify_color
 
 from .detector import Box, PlateDetector
-from .rectify import straighten
+from .rectify import segmentation_views, straighten
 from .rotation import find_candidates
 
 
@@ -18,6 +18,7 @@ from .rotation import find_candidates
 class PlateImages:
     crop: np.ndarray
     straight: np.ndarray
+    stages: dict[str, np.ndarray]
 
 
 def crop_plate(image: np.ndarray, box: Box) -> np.ndarray:
@@ -51,7 +52,11 @@ def process(
     for index, candidate in enumerate(find_candidates(image, model, debug), start=1):
         detection = candidate.detection
         crop = crop_plate(candidate.frame, candidate.crop_box)
-        straight = rectify(crop)
+        stages: dict[str, np.ndarray] = {}
+        if rectify is straighten:
+            straight = straighten(crop, stages=stages if previews is not None else None)
+        else:
+            straight = rectify(crop)
         x1, y1, x2, y2 = candidate.crop_box
         tight = candidate.frame[y1:y2, x1:x2]
         reference = tight if straight is crop else straight
@@ -64,7 +69,12 @@ def process(
             variants["inverted"] = cv2.bitwise_not(enhanced)
         text, confidence = max((model.read(frame) for frame in variants.values()), key=lambda item: item[1])
         if previews is not None:
-            previews.append(PlateImages(crop, straight))
+            if rectify is not straighten:
+                stages = segmentation_views(crop)
+            stages["Peningkatan kontras CLAHE"] = enhanced
+            if "inverted" in variants:
+                stages["Inversi untuk plat gelap"] = variants["inverted"]
+            previews.append(PlateImages(crop, straight, stages))
         if debug is not None:
             for stage, frame in variants.items():
                 debug[f"plate_{index}_{stage}"] = frame

@@ -50,6 +50,13 @@ def main() -> None:
         original, straight = st.columns(2)
         original.image(preview.crop, channels="BGR", caption="Crop")
         straight.image(preview.straight, channels="BGR", caption="Koreksi perspektif")
+        with st.expander("Tahapan segmentasi dan OCR", expanded=True):
+            columns = st.columns(3)
+            for index, (label, frame) in enumerate(preview.stages.items()):
+                if frame.ndim == 2:
+                    columns[index % 3].image(frame, caption=label)
+                else:
+                    columns[index % 3].image(frame, channels="BGR", caption=label)
     st.download_button(
         "Unduh JSON", json.dumps(report, indent=2, ensure_ascii=False),
         file_name=f"{upload.name}.json", mime="application/json",

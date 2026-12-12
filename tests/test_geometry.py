@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from src.detector import Detection
-from src.rectify import straighten
+from src.rectify import segmentation_views, straighten
 from src.rotation import Candidate, map_box, nms, rotate
 
 
@@ -30,6 +30,28 @@ def test_nms_prefers_strongest_overlapping_candidate() -> None:
 def test_rectification_falls_back_on_uniform_input() -> None:
     image = np.zeros((40, 100, 3), dtype=np.uint8)
     assert straighten(image) is image
+
+
+def test_rectification_exposes_the_maps_used_for_contours() -> None:
+    image = np.zeros((40, 100, 3), dtype=np.uint8)
+    image[6:35, 8:91] = 230
+    stages = {}
+    result = straighten(image, stages=stages)
+    expected = segmentation_views(image)
+
+    assert list(stages) == [
+        "Grayscale", "Gaussian blur", "Threshold adaptif",
+        "Tepi Canny gabungan", "Morphological closing",
+    ]
+    assert all(np.array_equal(stages[name], frame) for name, frame in expected.items())
+    assert np.array_equal(result, straighten(image))
+
+
+def test_small_crop_exposes_grayscale_without_thresholding() -> None:
+    image = np.zeros((8, 20, 3), dtype=np.uint8)
+    stages = {}
+    assert straighten(image, stages=stages) is image
+    assert list(stages) == ["Grayscale"]
 
 
 
