@@ -1,6 +1,6 @@
 ﻿# Deteksi Plat Nomor Kendaraan
 
-Program Python untuk menemukan plat pada foto kendaraan, mencoba meluruskan tiap plat, dan membaca teksnya. CLI menyimpan gambar beranotasi dan JSON. Streamlit menampilkan hasil beserta crop sebelum dan sesudah koreksi perspektif.
+Program Python untuk menemukan plat pada foto kendaraan, mencoba meluruskan tiap plat, dan membaca teksnya. CLI menyimpan gambar beranotasi dan JSON. FastAPI menyajikan antarmuka web dengan hasil deteksi, crop plat, dan riwayat.
 
 ## Instalasi
 
@@ -14,14 +14,16 @@ python -m pip install -r requirements.txt
 
 Pada Linux atau macOS, aktifkan virtual environment dengan `source .venv/bin/activate`. Saat dijalankan pertama kali, FastALPR mengunduh model deteksi `yolo-v9-t-384-license-plate-end2end` dan OCR `cct-xs-v2-global-model`. Inferensi menggunakan CPU. [Dokumentasi FastALPR](https://ankandrew.github.io/fast-alpr/latest/reference/)
 
-## CLI dan Streamlit
+## CLI dan FastAPI
 
 ```powershell
 python main.py --input data/samples/fast-alpr-demo.png --debug
 python main.py --input data/samples/negative --output outputs/negative
-python -m streamlit run app.py
+python -m uvicorn deployment.index:app --host 127.0.0.1 --port 8502
 python -m pytest -q
 ```
+
+Buka http://127.0.0.1:8502 setelah menjalankan Uvicorn, atau gunakan `run.bat` di Windows. Riwayat mencakup 30 hasil terbaru, termasuk foto beranotasi dan crop yang tersedia. Cari berdasarkan nomor plat atau nama foto, buka detail, atau hapus hasil dari menu Riwayat. Riwayat tersimpan di browser untuk alamat aplikasi yang digunakan dan dapat hilang jika data situs dihapus.
 
 Untuk gambar bernama `foto.jpg`, CLI menyimpan `outputs/foto.jpg.annotated.jpg` dan `outputs/foto.jpg.json`. Dengan `--debug`, setiap percobaan disimpan di `outputs/debug/foto.jpg/run-*/`, termasuk rotasi yang dicoba, crop, dan varian preprocessing yang digunakan. Folder input diproses satu tingkat. Gambar yang berhasil dibaca tanpa deteksi menghasilkan `"plates": []`.
 
@@ -45,6 +47,18 @@ Berikut hasil aktual dari foto demo.
   "processing_ms": 265.79
 }
 ```
+
+## Deployment Vercel
+
+Vercel menjalankan aplikasi FastAPI yang sama dengan versi lokal. Ukuran upload maksimal 4 MB. Pipeline Python yang dipakai sama dengan CLI.
+
+```powershell
+python scripts/stage_vercel.py
+Set-Location outputs/vercel
+npx.cmd --yes vercel@latest deploy --prod
+```
+
+Script staging menyalin kode runtime ke direktori deployment. Foto pribadi, sampel evaluasi, dan environment lokal berada di luar paket.
 
 ## Evaluasi
 
