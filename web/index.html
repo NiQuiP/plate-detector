@@ -23,6 +23,7 @@
   .theme-track { display: flex; align-items: center; width: 68px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--background); }
   .theme-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font: 20px/1 system-ui, sans-serif; }
   #theme[aria-checked=false] .theme-sun, #theme[aria-checked=true] .theme-moon { background: var(--accent); color: #171b20; }
+  #take-photo { display: none; }
   main { padding: 40px 40px 48px; }
   h1 { font-size: 36px; line-height: 46px; margin: 0; }
   h2, h3, p { margin: 0; }
@@ -89,6 +90,7 @@
   dialog::backdrop { background: #0008; }
   dialog img { margin: auto; }
   @media (max-width: 760px) {
+    #take-photo { display: inline-flex; }
     main { padding: 28px 16px; }
     .bar { padding-inline: 16px; }
     nav { gap: 8px; }
@@ -141,6 +143,8 @@
         <p id="filename" class="muted" hidden></p>
         <div id="selection" aria-label="Pratinjau foto yang dipilih" hidden></div>
         <button id="change-photo" type="button" hidden>Ganti foto</button>
+        <input id="camera-photo" type="file" accept="image/*" capture="environment" hidden>
+        <button id="take-photo" type="button">Ambil foto</button>
         <button id="choose-batch" type="button">Upload beberapa foto</button>
         <button id="detect-submit" class="primary" type="submit" hidden disabled>Deteksi plat</button>
         <p class="muted tip" id="upload-tip">Tips: pastikan plat terlihat jelas dan tidak terhalang.</p>
@@ -209,6 +213,8 @@
   const filename = document.querySelector('#filename');
   const chooseBatch = document.querySelector('#choose-batch');
   const changePhoto = document.querySelector('#change-photo');
+  const cameraPhoto = document.querySelector('#camera-photo');
+  const takePhoto = document.querySelector('#take-photo');
   const uploadTip = document.querySelector('#upload-tip');
   const historyDate = document.querySelector('#history-date');
   const historyPreview = document.querySelector('#history-preview');
@@ -590,6 +596,11 @@
   };
   chooseBatch.onclick = () => choosePhoto(true);
   changePhoto.onclick = () => choosePhoto(false);
+  takePhoto.onclick = () => cameraPhoto.click();
+  cameraPhoto.addEventListener('change', () => {
+    select(cameraPhoto.files);
+    cameraPhoto.value = '';
+  });
   photo.addEventListener('change', () => {
     select(photo.files);
     photo.value = '';
@@ -618,6 +629,7 @@
     if (!selected.length || running) return;
     running = true;
     photo.disabled = submit.disabled = chooseBatch.disabled = changePhoto.disabled = true;
+    cameraPhoto.disabled = takePhoto.disabled = true;
     results.replaceChildren();
     results.hidden = false;
     emptyResult.hidden = true;
@@ -658,6 +670,7 @@
     } finally {
       running = false;
       photo.disabled = submit.disabled = chooseBatch.disabled = changePhoto.disabled = false;
+      cameraPhoto.disabled = takePhoto.disabled = false;
     }
   });
 </script>
