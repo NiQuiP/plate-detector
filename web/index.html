@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Detector</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Overpass:wght@400;600;700&display=swap');
+  :root { color-scheme: light; font: 16px/1.4 Overpass, system-ui, sans-serif; --background: #f1f3f4; --surface: #fff; --line: #d6dce1; --muted: #59636e; --ink: #171b20; --accent: #f5b700; --success: #17803d; --error: #a42928; }
+  :root[data-theme=dark] { color-scheme: dark; --background: #1c2127; --surface: #272e36; --line: #46515d; --muted: #b5c0cb; --ink: #f4f6f7; --accent: #ffc61a; --success: #73da95; --error: #ffada7; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--background); color: var(--ink); }
+  header { background: var(--surface); }
+  .bar { display: flex; align-items: center; gap: 16px; min-height: 80px; padding: 12px 32px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 24px; font-weight: 700; line-height: normal; white-space: nowrap; }
+  .plate-icon { display: block; width: 50px; height: 32px; flex: none; background: center / contain no-repeat url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABACAYAAADs39J0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAA65JREFUeAHtnL9PE2EYx793NEpKwcMYIUDMOelYJ4gOMqjBmIiJJiZO8g+IgwuDIejC4CB/gW7iQCK4GF3ARFMmWJm8ASIk/jhK20AUzvdpSlO0vR+vPfqkPJ/k0uvx8ib3fu79eX0fAz5Ylm0dS2LUMDAIDzYMdQiR8QDXAJbV6ayxizfr645TK61R7WJ3t217LXihTgch1B0l6KW5i4lqYlr+vtDVZ496BqaVqfMQYkGVbRom7qdS1k4+52Yq/3ZAyOkee1wlnlRHK4S4aVVmhtraLeS33IX9i2UhVDNIBoRDhfpnVVM292tKsQ+hPmOvBUvqiwWhEbiqs79AfYpJ35SMcZHRUKzSIApGaUT1BULD2cmjM6Fk3ApK2J7cw52LOXSoz6hkVlqxuNIcY4T+c9sYUEdUsgUT75eSWPue8E2n5nwPKcWwX6LeU7/x6tE6+tSnFnNW0wghGaM3XegwciWLG096sFUwa6ZRHfxl06MxsQ/X0gV9GUIZKkNqZQKwzaDOXKeZEqoToixtEwIrEtAgSkedaZL+gyjey1y42YHuAEBLCMmYmjt605bFCA8idf46QqTJYoYIYYYIYYYIYYYIYYYIYYYIYYYIYUbgxLDa7LSZZt9xoVtuRlev7UFgg9bSSVhuX8rh8d0foVaMV78lMPXWwsynFKu8ouRbD2KtIR8nVyO9S6E3a+kHZ9jlFTbfehBrpx71pv2e2EbmFTbfeiCjLGaIEGaIEGaIEGaIEGaIEGaIEGaIEGaIEGbEKiRbiJY9rRVxzCtsvvUgViFPp0+GvgEqJFq445ZXlHzrgSy/MyPwMan2k8hm2vMRF7rlFiik6p6IJtrzERe65SajLGaIEGaIEGaIEGaIEGaIEGaIEGaIEGZorZT1R9hAf1QjOfRr7C8ktIQMRNlhKpEcIiFNFjNMeHD8EvzPuwPhICHK0jVh+AuZ+ZyK/aXMUYDK8MNSMijZcsLzsFAMA1sDsnrvWTeupgva4ZmahSiRHCqhMqQHO7CG7GHWsGzbOv4LPyE0HGMXZ03XcWjYMA+hoVAs33LMRWVmhKIvQ2gIVPYUWJnOi2FicznXTXVYO+p0CMKhYwBjG1+dd3Rejtub33Iz7ScsChs7COHQUAOqiY01pxwv+UBk61zWnVc1ZVNVoQGJbh0vpQD9Y5UyiH9ivxdrSpv12jPRaQTEYxS0mVd9xvX9ZqoSw++/SjF9KYzsMAXLlGDLmtBqiJqAq+ZpYTuH567r1BxA/QFzH2YBu0MwigAAAABJRU5ErkJggg=="); }
+  #empty-result .plate-icon { width: 78px; height: 50px; }
+  nav, .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  nav { gap: 16px; }
+  nav button { min-width: 112px; }
+  #theme { margin-inline-start: auto; width: 72px; min-height: 48px; padding: 0; background: transparent; }
+  .theme-track { display: flex; align-items: center; width: 68px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--background); }
+  .theme-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font: 20px/1 system-ui, sans-serif; }
+  #theme[aria-checked=false] .theme-sun, #theme[aria-checked=true] .theme-moon { background: var(--accent); color: #171b20; }
+  main { padding: 40px 40px 48px; }
+  h1 { font-size: 36px; line-height: 46px; margin: 0; }
+  h2, h3, p { margin: 0; }
+  h2 { font-size: 24px; }
+  .intro { display: grid; gap: 20px; margin-bottom: 28px; }
+  .intro p { line-height: 22px; }
+  .muted, figcaption { color: var(--muted); }
+  .workspace, .history-workspace { display: grid; grid-template-columns: minmax(0, 448fr) minmax(0, 888fr); gap: 24px; }
+  .history-workspace { grid-template-columns: minmax(0, 820fr) minmax(0, 516fr); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; min-height: 740px; }
+  .history-workspace .panel { min-height: 690px; }
+  .source, .stack { display: grid; align-content: start; gap: 12px; }
+  .format, .tip, #filename { font-size: 14px; overflow-wrap: anywhere; }
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 260px; border: 1px dashed var(--line); border-radius: 16px; background: var(--background); padding: 16px; text-align: center; cursor: pointer; }
+  .drop:hover, .drop.over { border-color: var(--accent); }
+  .drop strong { font-size: 22px; }
+  .drop-icon { color: var(--muted); font-size: 64px; line-height: 1; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  input:focus-visible + label, :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button, .button, .field { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; padding: 8px 16px; background: var(--background); color: inherit; font: inherit; font-weight: 700; }
+  button, .button { cursor: pointer; text-decoration: none; }
+  button:hover, .button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .55; cursor: default; }
+  .primary { background: var(--accent); color: #171b20; }
+  .drop .button { width: min(220px, 100%); }
+  #selection { display: grid; gap: 12px; }
+  #selection.batch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .selection-image { width: 100%; aspect-ratio: 416/244; object-fit: contain; background: var(--background); }
+  .selection-fallback { display: grid; place-items: center; aspect-ratio: 416/244; padding: 8px; border-radius: 16px; background: var(--background); color: var(--muted); text-align: center; font-size: 14px; }
+  #selection figcaption { overflow-wrap: anywhere; }
+  #status:empty, #history-status:empty { display: none; }
+  #status { white-space: pre-line; }
+  .error { color: var(--error); }
+  img { display: block; max-width: 100%; border-radius: 16px; }
+  .photo { width: 100%; max-height: 440px; object-fit: contain; background: var(--background); }
+  .empty { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+  .empty span { color: var(--muted); font-size: 64px; line-height: 1; margin-bottom: 18px; }
+  .empty h2 { font-size: 26px; }
+  .result-top { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; }
+  .result-top .photo { aspect-ratio: 436/248; }
+  .result-count { color: var(--success); font-size: 20px; font-weight: 700; }
+  .result-count.error { color: var(--error); }
+  .plate-info { padding: 12px; border-radius: 16px; background: var(--background); display: grid; align-content: start; gap: 6px; }
+  .plate-label, .history-labels { color: var(--muted); font-size: 14px; font-weight: 700; }
+  .plate-number { display: grid; place-items: center; min-height: 72px; padding: 6px; text-align: center; background: var(--surface); border: 2px solid var(--ink); border-radius: 8px; color: var(--ink); font: 600 clamp(24px, 3vw, 38px)/1.12 'Barlow Condensed', 'Arial Narrow', sans-serif; overflow-wrap: anywhere; }
+  .result-card { display: grid; gap: 16px; }
+  .result-card .actions button { min-width: 110px; }
+  .crops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; }
+  figure { margin: 0; min-width: 0; }
+  figure img { margin-inline: auto; max-height: 240px; object-fit: contain; }
+  figcaption { font-size: 14px; margin-top: 4px; }
+  summary { cursor: pointer; background: var(--background); border-radius: 8px; text-align: center; font-weight: 700; padding: 14px; }
+  details .crops { margin-top: 12px; }
+  .history-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .history-bar .field { flex: 1; min-width: 140px; }
+  .history-bar input { width: 100%; }
+  .history-labels, .history-row { display: grid; grid-template-columns: minmax(100px, 240px) minmax(96px, max-content) minmax(65px, 140px); gap: 16px; align-items: center; }
+  .history-row time { color: var(--muted); font-size: 15px; }
+  #history-list { display: grid; gap: 32px; margin: 20px 0; }
+  #history-preview .photo { aspect-ratio: 484/230; }
+  #history-detail { margin-top: 16px; }
+  #history-detail > button { justify-self: start; }
+  dialog { width: min(480px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); padding: 20px; }
+  dialog::backdrop { background: #0008; }
+  dialog img { margin: auto; }
+  @media (max-width: 760px) {
+    main { padding: 28px 16px; }
+    .bar { padding-inline: 16px; }
+    nav { gap: 8px; }
+    nav button { min-width: 0; }
+    .workspace, .history-workspace { grid-template-columns: 1fr; }
+    .panel, .history-workspace .panel { min-height: 0; }
+    .empty { min-height: 260px; }
+  }
+  @media (max-width: 460px) {
+    .bar nav { order: 1; flex-basis: 100%; }
+    .result-top { grid-template-columns: 1fr; }
+    .history-labels, .history-row { gap: 8px; }
+    .history-row button { padding-inline: 8px; }
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="plate-icon" aria-hidden="true"></span>Plate Detector</div>
+    <nav aria-label="Navigasi utama">
+      <button type="button" data-view="detect" aria-current="page">Deteksi</button>
+      <button type="button" data-view="history">Riwayat</button>
+    </nav>
+    <button type="button" id="theme" role="switch" aria-label="Mode gelap" aria-checked="false" title="Aktifkan mode gelap">
+      <span class="theme-track" aria-hidden="true">
+        <span class="theme-icon theme-sun">&#9728;&#65038;</span>
+        <span class="theme-icon theme-moon">&#9790;&#65038;</span>
+      </span>
+    </button>
+  </div>
+</header>
+<main>
+  <section id="detect-view">
+    <div class="intro">
+      <h1 id="detect-title">Deteksi plat kendaraan</h1>
+      <p class="muted">Baca nomor plat kendaraan dari foto dengan cepat dan mudah.</p>
+    </div>
+    <div class="workspace">
+      <form class="panel source">
+        <h2>Foto kendaraan</h2>
+        <p class="muted format" id="file-format">JPG, PNG, WebP, BMP, TIFF • Maks. 4 MB</p>
+        <input id="photo" type="file" aria-describedby="file-format" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff,.bmp,.tiff,.tif">
+        <label class="drop" for="photo">
+          <span class="drop-icon" aria-hidden="true">+</span>
+          <strong>Seret foto ke sini</strong>
+          <span class="button primary">Pilih foto</span>
+        </label>
+        <p id="filename" class="muted" hidden></p>
+        <div id="selection" aria-label="Pratinjau foto yang dipilih" hidden></div>
+        <button id="change-photo" type="button" hidden>Ganti foto</button>
+        <button id="choose-batch" type="button">Upload beberapa foto</button>
+        <button id="detect-submit" class="primary" type="submit" hidden disabled>Deteksi plat</button>
+        <p class="muted tip" id="upload-tip">Tips: pastikan plat terlihat jelas dan tidak terhalang.</p>
+        <p id="status" role="status"></p>
+      </form>
+      <section class="panel" aria-label="Hasil deteksi">
+        <div id="empty-result" class="empty">
+          <span class="plate-icon" aria-hidden="true"></span>
+          <h2>Hasil deteksi akan muncul di sini</h2>
+          <p class="muted">Unggah foto kendaraan untuk memulai.</p>
+        </div>
+        <div id="results" class="stack" aria-live="polite" hidden></div>
+      </section>
+    </div>
+  </section>
+  <section id="history-view" hidden>
+    <div class="intro">
+      <h1>Riwayat deteksi</h1>
+      <p class="muted">Baca nomor plat kendaraan dari foto dengan cepat dan mudah.</p>
+    </div>
+    <div id="history-overview" class="history-workspace">
+      <div class="panel">
+        <div class="history-bar">
+          <input id="search" class="field" type="search" aria-label="Cari riwayat" placeholder="Cari nomor plat">
+          <input id="history-date" class="field" type="date" aria-label="Filter tanggal">
+          <button id="export-history" type="button" disabled>Ekspor CSV</button>
+          <button id="clear-history" type="button" disabled>Hapus semua</button>
+        </div>
+        <div class="history-labels" aria-hidden="true"><span>NOMOR PLAT</span><span>WAKTU</span><span>KEYAKINAN</span></div>
+        <p id="history-status" class="muted" role="status"></p>
+        <div id="history-list"></div>
+        <p class="muted tip">Riwayat tersimpan di perangkat ini.</p>
+      </div>
+      <aside id="history-preview" class="panel stack" aria-label="Pratinjau riwayat"></aside>
+    </div>
+    <section id="history-detail" class="stack" hidden></section>
+  </section>
+</main>
+<dialog id="action-dialog" aria-labelledby="dialog-title">
+  <div class="stack">
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-content" class="stack"></div>
+    <form method="dialog" class="actions">
+      <button value="cancel">Tutup</button>
+      <button id="dialog-confirm" class="primary" value="confirm" hidden></button>
+    </form>
+  </div>
+</dialog>
+<script>
+  const form = document.querySelector('.source');
+  const photo = document.querySelector('#photo');
+  const selection = document.querySelector('#selection');
+  const drop = document.querySelector('.drop');
+  const submit = document.querySelector('#detect-submit');
+  const status = document.querySelector('#status');
+  const results = document.querySelector('#results');
+  const historyList = document.querySelector('#history-list');
+  const historyStatus = document.querySelector('#history-status');
+  const overview = document.querySelector('#history-overview');
+  const detail = document.querySelector('#history-detail');
+  const search = document.querySelector('#search');
+  const percent = new Intl.NumberFormat('id', { style: 'percent', maximumFractionDigits: 1 });
+  const date = new Intl.DateTimeFormat('id', { dateStyle: 'medium', timeStyle: 'short' });
+  const emptyResult = document.querySelector('#empty-result');
+  const detectTitle = document.querySelector('#detect-title');
+  const filename = document.querySelector('#filename');
+  const chooseBatch = document.querySelector('#choose-batch');
+  const changePhoto = document.querySelector('#change-photo');
+  const uploadTip = document.querySelector('#upload-tip');
+  const historyDate = document.querySelector('#history-date');
+  const historyPreview = document.querySelector('#history-preview');
+  const exportHistory = document.querySelector('#export-history');
+  const clearHistory = document.querySelector('#clear-history');
+  const dialog = document.querySelector('#action-dialog');
+  const dialogTitle = document.querySelector('#dialog-title');
+  const dialogContent = document.querySelector('#dialog-content');
+  const dialogConfirm = document.querySelector('#dialog-confirm');
+  const theme = document.querySelector('#theme');
+  let selected = [];
+  let filteredEntries = [];
+  let previewKey;
+  let running = false;
+  let database;
+  let entries = [];
+
+  function openDatabase() {
+    database ??= new Promise((resolve, reject) => {
+      const request = indexedDB.open('plate-detector', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('detections', { autoIncrement: true });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).catch(error => {
+      database = undefined;
+      throw error;
+    });
+    return database;
+  }
+
+  async function historyTransaction(mode, work) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('detections', mode);
+      transaction.onabort = () => reject(transaction.error);
+      transaction.oncomplete = () => resolve();
+      work(transaction.objectStore('detections'));
+    });
+  }
+
+  function saveDetection(data) {
+    return historyTransaction('readwrite', store => {
+      store.add({ data, time: Date.now() });
+      const request = store.openKeyCursor(null, 'prev');
+      let count = 0;
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (++count > 30) store.delete(cursor.primaryKey);
+        cursor.continue();
+      };
+    });
+  }
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function image(url, alt, className) {
+    const node = element('img', null, className);
+    node.src = url;
+    node.alt = alt;
+    return node;
+  }
+
+  function openDialog(title, content, confirmLabel) {
+    dialogTitle.textContent = title;
+    dialogContent.replaceChildren(content);
+    dialogConfirm.hidden = !confirmLabel;
+    dialogConfirm.textContent = confirmLabel || '';
+    return new Promise(resolve => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), {once: true});
+      dialog.returnValue = '';
+      dialog.showModal();
+    });
+  }
+
+  function figure(url, label, zoom = false) {
+    const node = element('figure');
+    const picture = image(url, label);
+    if (zoom) {
+      const button = element('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Perbesar ' + label);
+      button.append(picture);
+      button.onclick = () => openDialog(label, image(url, label));
+      node.append(button);
+    } else {
+      node.append(picture);
+    }
+    node.append(element('figcaption', label));
+    return node;
+  }
+
+  function downloadFile(name, blob) {
+    const url = URL.createObjectURL(blob);
+    const link = element('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadReport(report) {
+    downloadFile(report.file + '.json', new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}));
+  }
+
+  function plateDetails(plate) {
+    const info = element('div', null, 'plate-info');
+    info.append(element('p', 'NOMOR PLAT', 'plate-label'),
+      element('h3', plate.text || 'Plat tidak terbaca', 'plate-number'),
+      element('p', 'Plat ' + plate.color + ' • Deteksi ' + percent.format(plate.detection_confidence)),
+      element('p', 'OCR ' + percent.format(plate.ocr_confidence) + ' • Rotasi ' + plate.rotation_used + '°'));
+    return info;
+  }
+
+  function render(target, {report, annotated, previews}) {
+    const count = report.plates.length;
+    target.replaceChildren(
+      element('p', count + ' plat ditemukan • ' + Math.round(report.processing_ms) + ' ms', count ? 'result-count' : 'result-count error'));
+    const photoResult = image(annotated, 'Foto kendaraan dengan kotak deteksi', 'photo');
+    if (!count) {
+      const download = element('button', 'Unduh JSON');
+      download.onclick = () => downloadReport(report);
+      target.append(photoResult, element('h2', 'Plat tidak ditemukan', 'error'),
+        element('p', 'Coba foto lain dengan plat yang terlihat jelas.', 'muted'), download);
+      return;
+    }
+
+    for (const [i, plate] of report.plates.entries()) {
+      const card = element('article', null, 'result-card');
+      const top = element('div', null, i === 0 ? 'result-top' : '');
+      if (i === 0) top.append(photoResult);
+      top.append(plateDetails(plate));
+      const actions = element('div', null, 'actions');
+      const copy = element('button', 'Salin', 'primary');
+      const download = element('button', 'Unduh JSON');
+      const feedback = element('p', null, 'muted');
+      feedback.setAttribute('role', 'status');
+      feedback.hidden = true;
+      copy.disabled = !plate.text;
+      copy.onclick = async () => {
+        feedback.hidden = false;
+        try {
+          await navigator.clipboard.writeText(plate.text);
+          feedback.textContent = 'Nomor plat disalin.';
+        } catch {
+          feedback.textContent = 'Gagal menyalin. Pilih nomor plat untuk menyalinnya secara manual.';
+        }
+      };
+      download.onclick = async () => {
+        if (await openDialog('Unduh JSON', element('p', report.file), 'Unduh')) downloadReport(report);
+      };
+      const preview = previews[i];
+      const crops = element('div', null, 'crops');
+      if (preview) {
+        crops.append(figure(preview.crop, 'Crop plat'), figure(preview.straight, 'Koreksi perspektif'));
+      }
+      actions.append(copy, download);
+      card.append(top, actions, feedback);
+      if (preview) {
+        card.append(crops);
+        if (preview.stages.length) {
+          const stages = element('details');
+          const grid = element('div', null, 'crops');
+          for (const {label, src} of preview.stages) grid.append(figure(src, label, true));
+          stages.append(element('summary', 'Tahapan pemrosesan'), grid);
+          card.append(stages);
+        }
+      }
+      target.append(card);
+    }
+  }
+
+  function showHistoryDetail(entry) {
+    const back = element('button', 'Kembali ke riwayat');
+    back.onclick = () => {
+      detail.hidden = true;
+      detail.replaceChildren();
+      overview.hidden = false;
+      search.focus();
+    };
+    const content = element('div', null, 'panel stack');
+    render(content, entry.data);
+    detail.replaceChildren(back, element('h2', entry.data.report.file),
+      element('p', date.format(entry.time), 'muted'), content);
+    overview.hidden = true;
+    detail.hidden = false;
+    back.focus();
+  }
+
+  async function deleteHistory(entry) {
+    const title = entry ? 'Hapus item' : 'Hapus semua riwayat';
+    const message = entry ? 'Hapus hasil deteksi untuk ' + entry.data.report.file + '?' : 'Hapus semua hasil deteksi di perangkat ini?';
+    if (!await openDialog(title, element('p', message), 'Hapus')) return;
+    try {
+      await historyTransaction('readwrite', store => entry ? store.delete(entry.key) : store.clear());
+      await loadHistory();
+    } catch {
+      historyStatus.textContent = 'Riwayat gagal dihapus.';
+    }
+  }
+
+  function renderHistoryPreview(entry) {
+    previewKey = entry?.key;
+    historyPreview.replaceChildren();
+    if (!entry) {
+      const empty = element('div', null, 'empty');
+      empty.append(element('span', '▣'), element('h2', 'Belum ada hasil untuk ditampilkan'));
+      historyPreview.append(empty);
+      return;
+    }
+    const {report, annotated} = entry.data;
+    const open = element('button', 'Lihat detail');
+    const download = element('button', 'Unduh JSON');
+    const remove = element('button', 'Hapus item');
+    open.onclick = () => showHistoryDetail(entry);
+    download.onclick = () => downloadReport(report);
+    remove.onclick = () => deleteHistory(entry);
+    historyPreview.append(image(annotated, 'Foto kendaraan dengan kotak deteksi', 'photo'));
+    if (report.plates.length) historyPreview.append(plateDetails(report.plates[0]));
+    else historyPreview.append(element('h3', 'Tidak ada plat', 'plate-number'));
+    historyPreview.append(open, download, remove);
+  }
+
+  function localDay(time) {
+    const value = new Date(time);
+    return [value.getFullYear(), value.getMonth() + 1, value.getDate()]
+      .map(part => String(part).padStart(2, '0')).join('-');
+  }
+
+  function filterHistory() {
+    const query = search.value.trim().toLowerCase();
+    historyList.replaceChildren();
+    filteredEntries = entries.filter(({data, time}) =>
+      (!historyDate.value || localDay(time) === historyDate.value) &&
+      [data.report.file, ...data.report.plates.map(plate => plate.text)]
+        .some(value => (value || '').toLowerCase().includes(query)));
+    const matches = filteredEntries;
+    historyStatus.textContent = matches.length ? '' : entries.length ? 'Tidak ada hasil yang cocok.' : 'Belum ada riwayat deteksi.';
+    exportHistory.disabled = !matches.length;
+    clearHistory.disabled = !entries.length;
+    for (const entry of matches) {
+      const {report} = entry.data;
+      const row = element('article', null, 'history-row');
+      const plates = report.plates.map(plate => plate.text).filter(Boolean);
+      const confidence = report.plates[0]?.detection_confidence;
+      const open = element('button', confidence == null ? '›' : percent.format(confidence) + ' ›');
+      open.setAttribute('aria-label', 'Pratinjau ' + report.file);
+      open.onclick = () => renderHistoryPreview(entry);
+      row.append(element('h3', plates.join(' · ') || (report.plates.length ? 'Plat tidak terbaca' : 'Tidak ada plat'), 'plate-number'),
+        element('time', date.format(entry.time)), open);
+      historyList.append(row);
+    }
+    renderHistoryPreview(matches.find(entry => entry.key === previewKey) || matches[0]);
+  }
+
+  function exportCsv() {
+    const quote = value => {
+      const text = String(value ?? '');
+      const safe = /^[\s]*[=+\-@\t\r\n]/.test(text) ? "'" + text : text;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    };
+    const rows = [['Nomor plat', 'Waktu', 'Keyakinan', 'Nama foto']];
+    for (const {data: {report}, time} of filteredEntries) {
+      for (const plate of report.plates.length ? report.plates : [{}]) {
+        rows.push([plate.text, date.format(time), plate.detection_confidence, report.file]);
+      }
+    }
+    downloadFile('riwayat-deteksi.csv', new Blob(['\uFEFF', rows.map(row => row.map(quote).join(',')).join('\r\n')],
+      {type: 'text/csv;charset=utf-8'}));
+  }
+
+  let historyLoad = 0;
+  async function loadHistory() {
+    const version = ++historyLoad;
+    const loaded = [];
+    exportHistory.disabled = clearHistory.disabled = true;
+    historyStatus.textContent = 'Memuat riwayat…';
+    try {
+      await historyTransaction('readonly', store => {
+        const request = store.openCursor(null, 'prev');
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          loaded.push({key: cursor.primaryKey, ...cursor.value});
+          cursor.continue();
+        };
+      });
+      if (version !== historyLoad) return;
+      entries = loaded;
+      filterHistory();
+    } catch {
+      if (version === historyLoad) historyStatus.textContent = 'Riwayat tidak dapat diakses di browser ini.';
+    }
+  }
+
+  function showView(view) {
+    document.querySelector('#detect-view').hidden = view !== 'detect';
+    document.querySelector('#history-view').hidden = view !== 'history';
+    for (const button of document.querySelectorAll('nav [data-view]')) {
+      if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    if (view === 'history') {
+      detail.hidden = true;
+      detail.replaceChildren();
+      overview.hidden = false;
+      loadHistory();
+    }
+  }
+
+  function setStatus(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle('error', error);
+  }
+
+  function select(files) {
+    if (running || !files.length) return;
+    const candidates = Array.from(files);
+    const validFormat = file => /\.(jpe?g|png|webp|bmp|tiff?)$/i.test(file.name) ||
+      /^image\/(jpeg|png|webp|bmp|x-ms-bmp|tiff)$/.test(file.type);
+    const invalid = candidates.find(file => !file.size || file.size > 4 * 1024 * 1024 || !validFormat(file));
+    if (invalid) {
+      const reason = !invalid.size ? 'File foto kosong.' : invalid.size > 4 * 1024 * 1024
+        ? 'Ukuran foto maksimal 4 MB.' : 'Format foto tidak didukung.';
+      setStatus(invalid.name + ' • ' + reason, true);
+      return;
+    }
+
+    for (const preview of selection.querySelectorAll('img')) URL.revokeObjectURL(preview.src);
+    selected = candidates;
+    selection.classList.toggle('batch', selected.length > 1);
+    selection.replaceChildren(...selected.map(file => {
+      const card = element('figure');
+      const url = URL.createObjectURL(file);
+      const preview = image(url, 'Pratinjau ' + file.name, 'selection-image');
+      preview.addEventListener('error', () => {
+        URL.revokeObjectURL(url);
+        preview.replaceWith(element('p', 'Pratinjau tidak tersedia', 'selection-fallback'));
+      }, {once: true});
+      card.append(preview);
+      if (selected.length > 1) card.append(element('figcaption', file.name));
+      return card;
+    }));
+    selection.hidden = false;
+    filename.textContent = selected.length === 1 ? selected[0].name + ' • ' +
+      new Intl.NumberFormat('id', {style: 'unit', unit: 'megabyte', maximumFractionDigits: 2}).format(selected[0].size / (1024 * 1024))
+      : selected.length + ' foto dipilih';
+    filename.hidden = false;
+    drop.hidden = uploadTip.hidden = true;
+    chooseBatch.hidden = changePhoto.hidden = submit.hidden = submit.disabled = false;
+    detectTitle.textContent = 'Deteksi plat kendaraan';
+    results.replaceChildren();
+    results.hidden = true;
+    emptyResult.hidden = false;
+    setStatus('');
+  }
+
+  function choosePhoto(multiple) {
+    photo.multiple = multiple;
+    photo.click();
+  }
+
+  function setTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    theme.title = dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+    theme.setAttribute('aria-checked', String(dark));
+  }
+
+  try { setTheme(localStorage.getItem('plate-detector-theme') === 'dark'); } catch { setTheme(false); }
+  theme.onclick = () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    setTheme(dark);
+    try { localStorage.setItem('plate-detector-theme', dark ? 'dark' : 'light'); } catch {}
+  };
+  chooseBatch.onclick = () => choosePhoto(true);
+  changePhoto.onclick = () => choosePhoto(false);
+  photo.addEventListener('change', () => {
+    select(photo.files);
+    photo.value = '';
+    photo.multiple = false;
+  });
+  form.addEventListener('dragover', event => {
+    event.preventDefault();
+    if (!running) drop.classList.add('over');
+  });
+  form.addEventListener('dragleave', () => drop.classList.remove('over'));
+  form.addEventListener('drop', event => {
+    event.preventDefault();
+    drop.classList.remove('over');
+    select(event.dataTransfer.files);
+  });
+  for (const button of document.querySelectorAll('nav [data-view]')) {
+    button.addEventListener('click', () => showView(button.dataset.view));
+  }
+  search.addEventListener('input', filterHistory);
+  historyDate.addEventListener('change', filterHistory);
+  exportHistory.onclick = exportCsv;
+  clearHistory.onclick = () => deleteHistory();
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selected.length || running) return;
+    running = true;
+    photo.disabled = submit.disabled = chooseBatch.disabled = changePhoto.disabled = true;
+    results.replaceChildren();
+    results.hidden = false;
+    emptyResult.hidden = true;
+    detectTitle.textContent = 'Memproses foto';
+    let completed = 0;
+    const errors = [];
+    try {
+      for (const [index, file] of selected.entries()) {
+        setStatus(selected.length === 1 ? 'Sedang mendeteksi plat…' : 'Memproses foto ' + (index + 1) + ' dari ' + selected.length + '…');
+        try {
+          const response = await fetch('detect', {method: 'POST', body: file,
+            headers: {'X-Filename': encodeURIComponent(file.name)}});
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || 'Deteksi gagal diproses.');
+          const output = element('section', null, 'stack');
+          results.append(output);
+          render(output, data);
+          if (selected.length > 1) output.prepend(element('h2', file.name));
+          completed++;
+          try {
+            await saveDetection(data);
+          } catch {
+            errors.push(file.name + ' • Hasil gagal disimpan di browser.');
+          }
+        } catch (error) {
+          const message = !navigator.onLine ? 'Anda sedang offline.' :
+            error instanceof SyntaxError ? 'Server belum siap. Coba lagi.' : error.message;
+          errors.push(file.name + ' • ' + message);
+        }
+      }
+      detectTitle.textContent = completed ? 'Hasil deteksi' : 'Deteksi plat kendaraan';
+      if (!completed) {
+        results.hidden = true;
+        emptyResult.hidden = false;
+      }
+      setStatus(errors.join('\n') || 'Hasil tersimpan di riwayat.', !!errors.length);
+      if (completed && !document.querySelector('#history-view').hidden) loadHistory();
+    } finally {
+      running = false;
+      photo.disabled = submit.disabled = chooseBatch.disabled = changePhoto.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

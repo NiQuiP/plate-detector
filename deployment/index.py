@@ -84,7 +84,11 @@ def recognize(content: bytes, name: str) -> dict:
 @app.get("/")
 def home() -> FileResponse:
     """Serve the upload page."""
-    return FileResponse(Path(__file__).with_name("index.html"))
+    directory = Path(__file__).resolve().parent
+    page = directory / "web" / "index.html"
+    if not page.is_file():
+        page = directory.parent / "web" / "index.html"
+    return FileResponse(page)
 
 
 @app.get("/health")

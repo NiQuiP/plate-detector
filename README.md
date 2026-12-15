@@ -58,7 +58,7 @@ Set-Location outputs/vercel
 npx.cmd --yes vercel@latest deploy --prod
 ```
 
-Script staging menyalin kode runtime ke direktori deployment. Foto pribadi, sampel evaluasi, dan environment lokal berada di luar paket.
+Script staging menyalin kode runtime dan UI dari `web/index.html` ke `outputs/vercel`. Foto pribadi, sampel evaluasi, dan environment lokal berada di luar paket.
 
 ## Evaluasi
 
