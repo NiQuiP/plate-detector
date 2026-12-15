@@ -40,6 +40,7 @@
   .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 260px; border: 1px dashed var(--line); border-radius: 16px; background: var(--background); padding: 16px; text-align: center; cursor: pointer; }
   .drop:hover, .drop.over { border-color: var(--accent); }
   .drop strong { font-size: 22px; }
+  .drop .upload-touch { display: none; }
   .drop-icon { color: var(--muted); font-size: 64px; line-height: 1; }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   input:focus-visible + label, :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -90,6 +91,8 @@
   dialog::backdrop { background: #0008; }
   dialog img { margin: auto; }
   @media (max-width: 760px) {
+    .drop .upload-drag { display: none; }
+    .drop .upload-touch { display: block; }
     #take-photo { display: inline-flex; }
     main { padding: 28px 16px; }
     .bar { padding-inline: 16px; }
@@ -137,7 +140,8 @@
         <input id="photo" type="file" aria-describedby="file-format" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff,.bmp,.tiff,.tif">
         <label class="drop" for="photo">
           <span class="drop-icon" aria-hidden="true">+</span>
-          <strong>Seret foto ke sini</strong>
+          <strong class="upload-drag">Seret foto ke sini</strong>
+          <strong class="upload-touch">Unggah foto kendaraan</strong>
           <span class="button primary">Pilih foto</span>
         </label>
         <p id="filename" class="muted" hidden></p>
